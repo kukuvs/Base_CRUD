@@ -1,6 +1,7 @@
 from sqlalchemy import Select
 from sqlalchemy import func
 from sqlalchemy import select
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.models.department import Department
@@ -37,6 +38,18 @@ class DepartmentRepository:
     def has_children(self, session: Session, department_id: int) -> bool:
         query = select(Department.id).where(Department.parent_id == department_id).limit(1)
         return session.execute(query).scalar_one_or_none() is not None
+
+    def reparent_children(
+        self,
+        session: Session,
+        current_parent_id: int,
+        new_parent_id: int | None,
+    ) -> None:
+        session.execute(
+            update(Department)
+            .where(Department.parent_id == current_parent_id)
+            .values(parent_id=new_parent_id)
+        )
 
     def create(self, session: Session, name: str, parent_id: int | None) -> Department:
         department = Department(name=name, parent_id=parent_id)

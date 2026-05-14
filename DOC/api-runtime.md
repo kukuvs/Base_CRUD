@@ -18,10 +18,11 @@ This service exposes a Docker-only FastAPI API for managing a department tree an
 
 - Department names are trimmed, must be 1..200 characters, and must be unique within the same parent, case-insensitively.
 - Employee `full_name` and `position` are trimmed and must be 1..200 characters.
+- Invalid non-string values for trimmed text fields fail request validation with HTTP `422`.
 - `parent_id` may be `null` for root departments.
 - Department move operations reject self-parenting and reject cycles with HTTP `409`.
 - Employee creation in a missing department returns HTTP `404`.
-- Reassign delete mode is allowed only for leaf departments. The reassign target must exist and cannot be the department being deleted.
+- Reassign delete mode preserves descendant departments. The reassign target must exist and cannot be the department being deleted.
 
 ## API Behavior
 
@@ -66,7 +67,7 @@ This service exposes a Docker-only FastAPI API for managing a department tree an
   - `mode=cascade|reassign`
   - `reassign_to_department_id` is required for `mode=reassign`
 - `mode=cascade` deletes the department subtree and its employees
-- `mode=reassign` reassigns only the current department employees, then deletes the department
+- `mode=reassign` reassigns only the current department employees, moves direct child departments to the deleted department parent, and then deletes the requested department
 - All successful deletes return HTTP `204 No Content`
 
 ## Persistence And Migrations
@@ -96,12 +97,13 @@ Downgrade is intentionally not supported for `20260515_0002`.
 
 ## Runtime Notes
 
-- The `app` container waits for PostgreSQL readiness in `docker/entrypoint.sh`.
+- The image installs `docker/entrypoint.sh` as `/usr/local/bin/base-crud-entrypoint.sh` so the container entrypoint does not depend on the bind-mounted `/app` tree.
+- The `app` container waits for PostgreSQL readiness through that installed entrypoint script.
 - Startup runs `alembic upgrade head` before launching Uvicorn.
 - PostgreSQL is not published to a host port in the default Compose flow.
 - The API is exposed on `http://localhost:8000`.
 
 ## Test Coverage
 
-- `tests/test_departments_api.py` covers recursive retrieval, trimming, employee creation, and non-leaf reassign rejection.
+- `tests/test_departments_api.py` covers recursive retrieval, trimming, employee creation, subtree-preserving reassign delete, and invalid-type request validation.
 - `tests/test_alembic_migrations.py` covers upgrade from the legacy base revision and reconciliation of legacy databases already stamped at `20260515_0001`.
