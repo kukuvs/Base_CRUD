@@ -83,8 +83,6 @@ class DepartmentService:
         if mode == DepartmentDeleteMode.REASSIGN:
             if reassign_to_department_id == department_id:
                 raise ConflictError("Department cannot reassign employees to itself.")
-            if self.department_repository.has_children(session, department_id):
-                raise ConflictError("Reassign delete mode is only allowed for leaf departments.")
             if reassign_to_department_id is None:
                 raise ValueError("reassign_to_department_id is required when mode=reassign")
             self._require_department(session, reassign_to_department_id)
@@ -92,6 +90,11 @@ class DepartmentService:
                 session=session,
                 from_department_id=department_id,
                 to_department_id=reassign_to_department_id,
+            )
+            self.department_repository.reparent_children(
+                session=session,
+                current_parent_id=department_id,
+                new_parent_id=department.parent_id,
             )
 
         self.department_repository.delete(session, department)

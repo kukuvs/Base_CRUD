@@ -74,4 +74,4 @@ docker compose run --rm app pytest
 - `POST /departments/{id}/employees/` creates an employee in an existing department
 - `GET /departments/{id}` returns the department, ordered employees, and nested children up to `depth`
 - `PATCH /departments/{id}` renames or moves a department, rejects self-parenting and cycles
-- `DELETE /departments/{id}` deletes a department in `cascade` mode or reassigns its employees in `reassign` mode for leaf departments only
+- `DELETE /departments/{id}` deletes a department in `cascade` mode or reassigns its direct employees while preserving child departments in `reassign` mode
