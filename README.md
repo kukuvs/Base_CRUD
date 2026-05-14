@@ -58,6 +58,18 @@ Run tests inside the application container:
 docker compose run --rm app pytest
 ```
 
+For repository-managed local verification, sync the dev environment and run:
+
+```bash
+uv sync --extra dev
+uv run pytest
+uv run ruff check .
+uv run pyright
+uv pip check
+```
+
+`uv run pytest` delegates to `docker compose run --rm app pytest` when the default Compose-only database host (`APP_DB_HOST=db`) is active, so the Docker-backed test database remains the source of truth.
+
 ## Project Layout
 
 - `app/api/` HTTP routes and FastAPI bindings
