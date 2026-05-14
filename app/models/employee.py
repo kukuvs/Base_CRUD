@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint
 from sqlalchemy import Date
@@ -15,6 +16,9 @@ from sqlalchemy.orm import mapped_column
 from sqlalchemy.orm import relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.department import Department
 
 
 class Employee(Base):
@@ -39,4 +43,4 @@ class Employee(Base):
         server_default=text("CURRENT_TIMESTAMP"),
     )
 
-    department: Mapped["Department"] = relationship("Department", back_populates="employees")
+    department: Mapped[Department] = relationship("Department", back_populates="employees")

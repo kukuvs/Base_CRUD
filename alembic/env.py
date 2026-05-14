@@ -6,14 +6,14 @@ from sqlalchemy import pool
 
 from app.db.base import Base
 from app.db.config import get_database_settings
-from app.models import Department
-from app.models import Employee
+from app import models
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+_REGISTERED_MODEL_NAMES = models.__all__
 target_metadata = Base.metadata
 database_settings = get_database_settings()
 config.set_main_option("sqlalchemy.url", database_settings.sqlalchemy_url)

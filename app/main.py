@@ -1,3 +1,5 @@
+from typing import cast
+
 from fastapi import FastAPI
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -15,9 +17,13 @@ def create_application() -> FastAPI:
 
 async def application_error_handler(
     _: Request,
-    exc: ApplicationError,
+    exc: Exception,
 ) -> JSONResponse:
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+    application_error = cast(ApplicationError, exc)
+    return JSONResponse(
+        status_code=application_error.status_code,
+        content={"detail": application_error.detail},
+    )
 
 
 app = create_application()

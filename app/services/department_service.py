@@ -1,3 +1,5 @@
+from typing import cast
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -48,7 +50,9 @@ class DepartmentService:
     ):
         department = self._require_department(session, department_id)
 
-        target_name = payload.name if "name" in payload.model_fields_set else department.name
+        target_name = (
+            cast(str, payload.name) if "name" in payload.model_fields_set else department.name
+        )
         target_parent_id = (
             payload.parent_id if "parent_id" in payload.model_fields_set else department.parent_id
         )
