@@ -9,10 +9,9 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml README.md ./
-RUN pip install --no-cache-dir ".[dev]"
-
 COPY . .
+
+RUN pip install --no-cache-dir ".[dev]"
 
 RUN chmod +x docker/entrypoint.sh
 
