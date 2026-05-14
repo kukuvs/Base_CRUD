@@ -1,3 +1,61 @@
 # Base CRUD
 
-Project bootstrap is in progress.
+Docker-only FastAPI service for managing departments and employees inside an organizational structure tree.
+
+## Stack
+
+- FastAPI
+- SQLAlchemy 2.x
+- Alembic
+- PostgreSQL 16
+- Docker Compose
+- pytest
+
+## Run
+
+Start the application and PostgreSQL:
+
+```bash
+docker compose up --build
+```
+
+The API is available at `http://localhost:8000`.
+
+OpenAPI documentation:
+
+- `http://localhost:8000/docs`
+- `http://localhost:8000/openapi.json`
+
+Startup behavior:
+
+- the app container waits for PostgreSQL
+- Alembic migrations are applied automatically with `alembic upgrade head`
+- Uvicorn starts after the database is ready
+
+Stop the stack:
+
+```bash
+docker compose down
+```
+
+Remove containers and the PostgreSQL volume:
+
+```bash
+docker compose down -v
+```
+
+## Tests
+
+Run tests inside the application container:
+
+```bash
+docker compose run --rm app pytest
+```
+
+## API Surface
+
+- `POST /departments/` creates a department
+- `POST /departments/{id}/employees/` creates an employee in a department
+- `GET /departments/{id}` returns the department, ordered employees, and nested children up to `depth`
+- `PATCH /departments/{id}` renames or moves a department
+- `DELETE /departments/{id}` deletes a department in `cascade` or `reassign` mode
