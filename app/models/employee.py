@@ -22,6 +22,11 @@ if TYPE_CHECKING:
 
 
 class Employee(Base):
+    """Employee table model.
+
+    Stores one employee linked to a department.
+    """
+
     __tablename__ = "employees"
     __table_args__ = (
         CheckConstraint("char_length(full_name) BETWEEN 1 AND 200", name="ck_employees_full_name_length"),

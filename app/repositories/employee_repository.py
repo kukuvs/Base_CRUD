@@ -8,6 +8,8 @@ from app.models.employee import Employee
 
 
 class EmployeeRepository:
+    """Small data access layer for employees."""
+
     def create(
         self,
         session: Session,
@@ -16,6 +18,7 @@ class EmployeeRepository:
         position: str,
         hired_at: date | None,
     ) -> Employee:
+        """Create a new employee row in the session."""
         employee = Employee(
             department_id=department_id,
             full_name=full_name,
@@ -26,6 +29,7 @@ class EmployeeRepository:
         return employee
 
     def list_by_department_id(self, session: Session, department_id: int) -> list[Employee]:
+        """Load department employees in stable order."""
         query = (
             select(Employee)
             .where(Employee.department_id == department_id)
@@ -39,6 +43,7 @@ class EmployeeRepository:
         from_department_id: int,
         to_department_id: int,
     ) -> None:
+        """Move employees from one department to another."""
         session.execute(
             update(Employee)
             .where(Employee.department_id == from_department_id)

@@ -15,6 +15,8 @@ TrimmedString = Annotated[str, StringConstraints(min_length=1, max_length=200)]
 
 
 class EmployeeCreateRequest(BaseModel):
+    """Body for employee create."""
+
     full_name: TrimmedString
     position: TrimmedString
     hired_at: date | None = None
@@ -22,10 +24,13 @@ class EmployeeCreateRequest(BaseModel):
     @field_validator("full_name", "position", mode="before")
     @classmethod
     def trim_fields(cls, value: str) -> str:
+        """Trim text fields before validation."""
         return trim_text(value)
 
 
 class EmployeeResponse(BaseModel):
+    """Employee data returned by the API."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
