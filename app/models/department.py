@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint
 from sqlalchemy import DateTime
@@ -14,6 +15,9 @@ from sqlalchemy.orm import mapped_column
 from sqlalchemy.orm import relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.employee import Employee
 
 
 class Department(Base):
@@ -51,7 +55,7 @@ class Department(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    employees: Mapped[list["Employee"]] = relationship(
+    employees: Mapped[list[Employee]] = relationship(
         "Employee",
         back_populates="department",
         cascade="all, delete-orphan",

@@ -18,17 +18,21 @@ depends_on: Sequence[str] | None = None
 
 def _get_column_names(table_name: str) -> set[str]:
     inspector = sa.inspect(op.get_bind())
-    return {column["name"] for column in inspector.get_columns(table_name)}
+    return {name for column in inspector.get_columns(table_name) if (name := column["name"]) is not None}
 
 
 def _get_check_constraint_names(table_name: str) -> set[str]:
     inspector = sa.inspect(op.get_bind())
-    return {constraint["name"] for constraint in inspector.get_check_constraints(table_name)}
+    return {
+        name
+        for constraint in inspector.get_check_constraints(table_name)
+        if (name := constraint["name"]) is not None
+    }
 
 
 def _get_index_names(table_name: str) -> set[str]:
     inspector = sa.inspect(op.get_bind())
-    return {index["name"] for index in inspector.get_indexes(table_name)}
+    return {name for index in inspector.get_indexes(table_name) if (name := index["name"]) is not None}
 
 
 def upgrade() -> None:
