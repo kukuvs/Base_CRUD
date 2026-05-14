@@ -97,7 +97,8 @@ Downgrade is intentionally not supported for `20260515_0002`.
 
 ## Runtime Notes
 
-- The `app` container waits for PostgreSQL readiness in `docker/entrypoint.sh`.
+- The image installs `docker/entrypoint.sh` as `/usr/local/bin/base-crud-entrypoint.sh` so the container entrypoint does not depend on the bind-mounted `/app` tree.
+- The `app` container waits for PostgreSQL readiness through that installed entrypoint script.
 - Startup runs `alembic upgrade head` before launching Uvicorn.
 - PostgreSQL is not published to a host port in the default Compose flow.
 - The API is exposed on `http://localhost:8000`.
