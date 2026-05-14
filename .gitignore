@@ -13,6 +13,7 @@ coverage/
 .ruff_cache/
 .cache/
 .idea/
-.vscode/
+.vscode/*
+!.vscode/settings.json
 *.log
 tmp/
