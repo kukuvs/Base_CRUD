@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "base-crud"
+version = "0.1.0"
+description = "Docker-only FastAPI service for organizational structure management."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic==1.16.1",
+    "fastapi==0.115.12",
+    "psycopg[binary]==3.2.9",
+    "pydantic-settings==2.9.1",
+    "sqlalchemy==2.0.41",
+    "uvicorn==0.34.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx==0.28.1",
+    "pytest==8.3.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
