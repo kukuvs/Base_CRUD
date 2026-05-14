@@ -21,6 +21,11 @@ if TYPE_CHECKING:
 
 
 class Department(Base):
+    """Department table model.
+
+    Stores one node in the department tree.
+    """
+
     __tablename__ = "departments"
     __table_args__ = (
         CheckConstraint("char_length(name) BETWEEN 1 AND 200", name="ck_departments_name_length"),
