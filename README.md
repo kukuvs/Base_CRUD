@@ -20,6 +20,7 @@ docker compose up --build
 ```
 
 The API is available at `http://localhost:8000`.
+PostgreSQL stays inside the Docker Compose network, so the default startup path does not require host port `5432`.
 
 OpenAPI documentation:
 
