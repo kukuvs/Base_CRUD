@@ -1,8 +1,8 @@
 # Base CRUD
 
-Docker-only FastAPI service for managing departments and employees inside an organizational structure tree.
+Тестовое API на FastAPI для работы с оргструктурой: подразделения образуют дерево, сотрудники привязаны к подразделениям.
 
-## Stack
+## Что внутри
 
 - FastAPI
 - SQLAlchemy 2.x
@@ -11,79 +11,80 @@ Docker-only FastAPI service for managing departments and employees inside an org
 - Docker Compose
 - pytest
 
-## Documentation
+## Что умеет API
 
-- [DOC/api-runtime.md](DOC/api-runtime.md) - API contract, module layout, runtime behavior, and migration notes
+- создать подразделение
+- создать сотрудника в подразделении
+- получить подразделение вместе с сотрудниками и частью дерева
+- переименовать подразделение или перенести его в другое место дерева
+- удалить подразделение каскадно или удалить его с переносом сотрудников
 
-## Run
+Подробности по эндпоинтам лежат в [DOC/api.md](DOC/api.md).
 
-Start the application and PostgreSQL:
+## Быстрый старт
+
+Нужен только Docker Desktop / Docker Engine с compose-plugin.
 
 ```bash
 docker compose up --build
 ```
 
-The API is available at `http://localhost:8000`.
-PostgreSQL stays inside the Docker Compose network, so the default startup path does not require host port `5432`.
+После старта будет доступно:
 
-OpenAPI documentation:
+- API: `http://localhost:8000`
+- Swagger UI: `http://localhost:8000/docs`
+- OpenAPI: `http://localhost:8000/openapi.json`
 
-- `http://localhost:8000/docs`
-- `http://localhost:8000/openapi.json`
+Что делает контейнер при старте:
 
-Startup behavior:
+1. ждет PostgreSQL
+2. выполняет `alembic upgrade head`
+3. поднимает Uvicorn
 
-- the app container waits for PostgreSQL
-- Alembic migrations are applied automatically with `alembic upgrade head`
-- Uvicorn starts after the database is ready
-- existing legacy volumes are reconciled to the current schema on startup by Alembic head migration
+По умолчанию PostgreSQL наружу не публикуется. Достаточно порта `8000`.
 
-Stop the stack:
+## Остановить проект
 
 ```bash
 docker compose down
 ```
 
-Remove containers and the PostgreSQL volume:
+Если нужно удалить еще и volume с базой:
 
 ```bash
 docker compose down -v
 ```
 
-## Tests
+## Запуск тестов
 
-Run tests inside the application container:
+Основной путь проверки такой же, как и запуск сервиса, через Docker:
 
 ```bash
 docker compose run --rm app pytest
 ```
 
-For repository-managed local verification, sync the dev environment and run:
+Если нужна локальная dev-среда:
 
 ```bash
 uv sync --extra dev
-uv run pytest
 uv run ruff check .
+uv run pytest
 uv run pyright
-uv pip check
 ```
 
-`uv run pytest` delegates to `docker compose run --rm app pytest` when the default Compose-only database host (`APP_DB_HOST=db`) is active, so the Docker-backed test database remains the source of truth.
+## Структура проекта
 
-## Project Layout
+- `app/api/` - роуты FastAPI
+- `app/services/` - бизнес-логика
+- `app/repositories/` - запросы к БД
+- `app/models/` - SQLAlchemy модели
+- `app/schemas/` - pydantic-схемы запросов и ответов
+- `alembic/` - миграции
+- `tests/` - API и migration tests
+- `DOC/` - нормальная проектная документация
 
-- `app/api/` HTTP routes and FastAPI bindings
-- `app/services/` department and employee business rules
-- `app/repositories/` database query and write paths
-- `app/models/` SQLAlchemy models and cascade relationships
-- `app/schemas/` request and response contracts
-- `alembic/` migration chain and schema reconciliation
-- `tests/` API and migration coverage
+## Документация
 
-## API Surface
-
-- `POST /departments/` creates a department with sibling-name uniqueness under the same parent
-- `POST /departments/{id}/employees/` creates an employee in an existing department
-- `GET /departments/{id}` returns the department, ordered employees, and nested children up to `depth`
-- `PATCH /departments/{id}` renames or moves a department, rejects self-parenting and cycles
-- `DELETE /departments/{id}` deletes a department in `cascade` mode or reassigns its direct employees while preserving child departments in `reassign` mode
+- [DOC/overview.md](DOC/overview.md) - как устроен проект
+- [DOC/api.md](DOC/api.md) - эндпоинты, правила и примеры
+- [DOC/dev-notes.md](DOC/dev-notes.md) - миграции, compose и заметки по разработке
