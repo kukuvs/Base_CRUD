@@ -8,7 +8,6 @@ from app.models.department import Department
 from app.models.employee import Employee
 
 
-# Duplicate sibling names fail.
 def test_create_department_rejects_duplicate_name_within_same_parent(client: TestClient) -> None:
     root_response = client.post("/departments/", json={"name": "Engineering"})
     assert root_response.status_code == 201
@@ -27,7 +26,6 @@ def test_create_department_rejects_duplicate_name_within_same_parent(client: Tes
     assert second_duplicate_response.status_code == 409
 
 
-# Same name can repeat.
 def test_create_department_allows_same_name_under_different_parents(client: TestClient) -> None:
     first_root_response = client.post("/departments/", json={"name": "Root A"})
     assert first_root_response.status_code == 201
@@ -50,7 +48,6 @@ def test_create_department_allows_same_name_under_different_parents(client: Test
     assert second_child_response.status_code == 201
 
 
-# Missing department returns 404.
 def test_create_employee_in_missing_department_returns_404(client: TestClient) -> None:
     response = client.post(
         "/departments/9999/employees/",
@@ -60,7 +57,6 @@ def test_create_employee_in_missing_department_returns_404(client: TestClient) -
     assert response.json() == {"detail": "Department not found."}
 
 
-# Self parent is blocked.
 def test_update_department_rejects_self_parenting(client: TestClient) -> None:
     department_response = client.post("/departments/", json={"name": "Operations"})
     assert department_response.status_code == 201
@@ -74,7 +70,6 @@ def test_update_department_rejects_self_parenting(client: TestClient) -> None:
     assert response.json() == {"detail": "Department cannot be its own parent."}
 
 
-# Cycles are not allowed.
 def test_update_department_rejects_cycle_creation(client: TestClient) -> None:
     root_response = client.post("/departments/", json={"name": "Company"})
     assert root_response.status_code == 201
@@ -102,7 +97,6 @@ def test_update_department_rejects_cycle_creation(client: TestClient) -> None:
     assert response.json() == {"detail": "Department move would create a cycle."}
 
 
-# Cascade removes full subtree.
 def test_delete_department_cascade_removes_subtree_and_employees(client: TestClient) -> None:
     root_response = client.post("/departments/", json={"name": "Company"})
     assert root_response.status_code == 201
@@ -153,7 +147,6 @@ def test_delete_department_cascade_removes_subtree_and_employees(client: TestCli
     assert employee_count == 0
 
 
-# Hidden employees stay out.
 def test_get_department_hides_employees_when_include_employees_is_false(client: TestClient) -> None:
     department_response = client.post("/departments/", json={"name": "Backend"})
     assert department_response.status_code == 201
@@ -183,7 +176,6 @@ def test_get_department_validates_depth_and_presence(
     url: str,
     expected_status: int,
 ) -> None:
-    # Depth and 404 checks.
     if url.startswith("/departments/1?"):
         department_response = client.post("/departments/", json={"name": "Engineering"})
         assert department_response.status_code == 201
@@ -225,7 +217,6 @@ def test_api_rejects_blank_and_too_long_trimmed_strings(
     url: str,
     payload: dict[str, object],
 ) -> None:
-    # Blank and long fail.
     department_response = client.post("/departments/", json={"name": "Engineering"})
     assert department_response.status_code == 201
 

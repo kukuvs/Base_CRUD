@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 
+from app.models.employee import Employee
 from app.repositories.department_repository import DepartmentRepository
 from app.repositories.employee_repository import EmployeeRepository
 from app.schemas.employee import EmployeeCreateRequest
@@ -7,8 +8,6 @@ from app.services.exceptions import NotFoundError
 
 
 class EmployeeService:
-    """Handle employee create rules."""
-
     def __init__(self) -> None:
         self.department_repository = DepartmentRepository()
         self.employee_repository = EmployeeRepository()
@@ -18,17 +17,7 @@ class EmployeeService:
         session: Session,
         department_id: int,
         payload: EmployeeCreateRequest,
-    ):
-        """Create one employee.
-
-        Args:
-            session: Open database session.
-            department_id: Department where the employee will be saved.
-            payload: New employee data from the API.
-
-        Returns:
-            Saved employee row.
-        """
+    ) -> Employee:
         department = self.department_repository.get_by_id(session, department_id)
         if department is None:
             raise NotFoundError("Department not found.")
