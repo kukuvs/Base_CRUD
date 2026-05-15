@@ -2,7 +2,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 
-# Create tree and employee.
 def test_create_department_and_fetch_recursive_tree(client: TestClient) -> None:
     root_response = client.post("/departments/", json={"name": "  Backend  "})
     assert root_response.status_code == 201
@@ -38,7 +37,6 @@ def test_create_department_and_fetch_recursive_tree(client: TestClient) -> None:
     assert tree["children"][0]["children"] == []
 
 
-# Reassign keeps subtree alive.
 def test_reassign_delete_preserves_subtree_and_moves_employees(client: TestClient) -> None:
     target_response = client.post("/departments/", json={"name": "Support"})
     assert target_response.status_code == 201
@@ -122,7 +120,6 @@ def test_invalid_trimmed_string_types_return_422(
     url: str,
     payload: dict[str, object],
 ) -> None:
-    # Bad types return 422.
     department_response = client.post("/departments/", json={"name": "Engineering"})
     assert department_response.status_code == 201
 

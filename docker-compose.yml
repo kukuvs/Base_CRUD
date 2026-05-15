@@ -27,8 +27,6 @@ services:
       APP_DB_PASSWORD: postgres
     ports:
       - "8000:8000"
-    volumes:
-      - .:/app
 
 volumes:
   postgres_data:

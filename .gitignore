@@ -17,3 +17,4 @@ coverage/
 !.vscode/settings.json
 *.log
 tmp/
+*.egg-info/
